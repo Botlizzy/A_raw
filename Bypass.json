@@ -1,0 +1,87 @@
+{
+  "log": {
+    "level": "warn"
+  },
+  "dns": {
+    "servers": [
+      {
+        "type": "local",
+        "tag": "local"
+      }
+    ],
+    "final": "local"
+  },
+  "inbounds": [
+    {
+      "type": "tun",
+      "tag": "tun-in",
+      "address": ["172.19.0.1/30"],
+      "mtu": 1400,
+      "auto_route": true,
+      "stack": "gvisor",
+      "dns_mode": "hijack"
+    }
+  ],
+  "outbounds": [
+    {
+      "type": "vless",
+      "tag": "proxy",
+      "server": "212.41.28.104",
+      "server_port": 443,
+      "uuid": "00000000-0000-0001-0000-000000000000",
+      "flow": "",
+      "tls": {
+        "enabled": true,
+        "server_name": "212.41.28.104",
+        "insecure": true,
+        "alpn": ["h3"]
+      },
+      "transport": {
+        "type": "tcp",
+        "header": {
+          "type": "none"
+        }
+      },
+      "sockopt": {
+        "tcp_no_delay": true,
+        "tcp_fast_open": true
+      }
+    },
+    {
+      "type": "direct",
+      "tag": "direct"
+    },
+    {
+      "type": "block",
+      "tag": "block"
+    }
+  ],
+  "route": {
+    "auto_detect_interface": true,
+    "rules": [
+      {
+        "protocol": "dns",
+        "action": "hijack-dns"
+      },
+      {
+        "domain": [
+          "telemetry.garena.com",
+          "crashlytics.com",
+          "firebase-settings.crashlytics.com",
+          "app-measurement.com",
+          "analytics.google.com"
+        ],
+        "outbound": "block"
+      },
+      {
+        "network": "udp",
+        "outbound": "proxy"
+      },
+      {
+        "ip_is_private": true,
+        "outbound": "direct"
+      }
+    ],
+    "final": "proxy"
+  }
+    }
